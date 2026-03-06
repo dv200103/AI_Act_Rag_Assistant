@@ -1,6 +1,7 @@
 import os
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_groq import ChatGroq
 from langchain_community.llms import Ollama
 from langchain.chains import RetrievalQA
 from langchain.prompts import PromptTemplate
@@ -21,9 +22,16 @@ def set_custom_prompt():
     return PromptTemplate(template=custom_prompt_template, input_variables=['context', 'question'])
 
 def load_llm():
-    """Loads the Ollama LLM setup. Make sure 'ollama serve' is running on the host machine."""
-    # We use Llama3 since it is powerful and relatively fast for local deployment via Ollama
-    return Ollama(model="llama3", temperature=0.1)
+    api_key = os.getenv("GROQ_API_KEY")
+
+    if api_key:
+        return ChatGroq(
+            model="llama-3.1-8b-instant",
+            groq_api_key=api_key,
+            temperature=0.1
+        )
+    else:
+        return Ollama(model="tinyllama", temperature=0.1)
 
 def build_qa_chain(llm, prompt, retriever):
     """Constructs the LangChain RetrievalQA chain."""
@@ -44,8 +52,7 @@ def setup_rag_pipeline():
         model_kwargs={'device': 'cpu'}
     )
     
-    if not os.path.exists(DB_FAISS_PATH):
-        raise FileNotFoundError(f"Missing FAISS DB at {DB_FAISS_PATH}. Please run vector_store.py first to build the knowledge base.")
+    
         
     print("Loading FAISS database...")
     db = FAISS.load_local(DB_FAISS_PATH, embeddings, allow_dangerous_deserialization=True)

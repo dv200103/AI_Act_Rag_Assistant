@@ -1,5 +1,24 @@
+import os
+import subprocess
 import streamlit as st
 from rag_pipeline import setup_rag_pipeline
+
+PDF_PATH = "eu_ai_act.pdf"
+VECTOR_DB_PATH = "vectorstore/db_faiss"
+
+
+def ensure_data_ready():
+    """Ensure PDF and FAISS vector DB exist."""
+
+    # Check PDF
+    if not os.path.exists(PDF_PATH):
+        st.info("EU AI Act PDF not found. Downloading automatically...")
+        subprocess.run(["python", "download_data.py"])
+
+    # Check FAISS index
+    if not os.path.exists(VECTOR_DB_PATH):
+        st.info("Vector database not found. Building embeddings...")
+        subprocess.run(["python", "vector_store.py"])
 
 def main():
     st.set_page_config(page_title="EU AI Act Assistant", page_icon="🇪🇺", layout="centered")
@@ -7,12 +26,7 @@ def main():
     st.title("⚖️ EU AI Act AI Assistant")
     st.markdown("Ask anything about the artificial intelligence regulations outlined in the official EU AI Act.")
     
-    # System verification check to ensure vector DB instructions are clear
-    import os
-    if not os.path.exists("vectorstore/db_faiss"):
-        st.error("⚠️ **Vector Database Not Found.**")
-        st.info("Please run `python vector_store.py` in your terminal to build the FAISS index before running the app.")
-        st.stop()
+    ensure_data_ready()
 
     # Initialize the QA chain in Streamlit's session state safely
     if "qa_chain" not in st.session_state:
@@ -22,7 +36,7 @@ def main():
                 st.success("Pipeline loaded successfully! Let's chat.")
             except Exception as e:
                 st.error(f"Error loading the LangChain pipeline: {e}")
-                st.info("Did you forget to install or run Ollama? Make sure `ollama run llama3` has been executed.")
+                st.info("Did you forget to install or run Ollama? Make sure `ollama run tinyllama` has been executed.")
                 st.stop()
 
     # Initialize chat history
@@ -69,7 +83,7 @@ def main():
                 except Exception as e:
                     st.error("Failed to generate a response.")
                     st.error(str(e))
-                    st.warning("Note: Generating text requires Ollama serving the llama3 model locally. Open a terminal and run `ollama serve`.")
+                    st.warning("Note: Generating text requires Ollama serving the tinyllama model locally. Open a terminal and run `ollama serve`.")
 
 if __name__ == '__main__':
     main()
