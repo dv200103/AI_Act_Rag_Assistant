@@ -1,0 +1,8 @@
+streamlit
+langchain==0.1.20
+langchain-community==0.0.38
+sentence-transformers
+faiss-cpu
+pypdf
+requests
+pydantic==1.10.13
