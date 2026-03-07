@@ -34,8 +34,8 @@ Deploying this project to cloud hosting environments (like HuggingFace Spaces or
 1. Ensure your `.gitignore` contains `vectorstore/db_faiss/` unless you intentionally want to check-in your built database. Note: It's preferable to bake database creation into the startup logic if hosting.
 2. In `rag_pipeline.py`, swap `Ollama` for a cloud LLM provider API structure seamlessly using `langchain_groq` or `langchain_openai`. Replace the `load_llm()` block to securely ingest an API Key instead.
 
-Cloud LLM API Key Provider - GROQ
-Model - llama-3.1-8b-instant
-Deployment Platform - Streamlit
+1) Cloud LLM API Key Provider - GROQ
+2) Model - llama-3.1-8b-instant
+3) Deployment Platform - Streamlit
 
 Live Demo - [Talk with AI Assistant](https://aiactragassistant-tomocxrqsbhgueoecqydjc.streamlit.app/)
