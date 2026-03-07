@@ -27,5 +27,8 @@ def create_vector_db():
     db.save_local(DB_FAISS_PATH)
     print(f"Vector database built successfully and saved to {DB_FAISS_PATH}!")
 
-if __name__ == "__main__":
+def main():
     create_vector_db()
+
+if __name__ == "__main__":
+    main()

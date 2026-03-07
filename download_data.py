@@ -19,5 +19,8 @@ def download_pdf(url=PDF_URL, save_path=PDF_PATH):
     except requests.exceptions.RequestException as e:
         print(f"Error downloading the PDF: {e}")
 
-if __name__ == "__main__":
+def main():
     download_pdf()
+
+if __name__ == "__main__":
+    main()
