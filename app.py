@@ -13,12 +13,14 @@ def ensure_data_ready():
     # Check PDF
     if not os.path.exists(PDF_PATH):
         st.info("EU AI Act PDF not found. Downloading automatically...")
-        subprocess.run(["python", "download_data.py"])
+        import download_data
+        download_data.main()
 
     # Check FAISS index
     if not os.path.exists(VECTOR_DB_PATH):
         st.info("Vector database not found. Building embeddings...")
-        subprocess.run(["python", "vector_store.py"])
+        import vector_store
+        vector_store.main()
 
 def main():
     st.set_page_config(page_title="EU AI Act Assistant", page_icon="🇪🇺", layout="centered")
@@ -30,13 +32,12 @@ def main():
 
     # Initialize the QA chain in Streamlit's session state safely
     if "qa_chain" not in st.session_state:
-        with st.spinner("Wait for it... Loading the RAG pipeline! 🚀 (Ensure you've installed Ollama)"):
+        with st.spinner("Wait for it... Loading the RAG pipeline! 🚀"):
             try:
                 st.session_state.qa_chain = setup_rag_pipeline()
                 st.success("Pipeline loaded successfully! Let's chat.")
             except Exception as e:
                 st.error(f"Error loading the LangChain pipeline: {e}")
-                st.info("Did you forget to install or run Ollama? Make sure `ollama run tinyllama` has been executed.")
                 st.stop()
 
     # Initialize chat history
@@ -83,7 +84,7 @@ def main():
                 except Exception as e:
                     st.error("Failed to generate a response.")
                     st.error(str(e))
-                    st.warning("Note: Generating text requires Ollama serving the tinyllama model locally. Open a terminal and run `ollama serve`.")
+                    st.warning("The AI model could not generate a response. Please try again in a moment.")
 
 if __name__ == '__main__':
     main()
