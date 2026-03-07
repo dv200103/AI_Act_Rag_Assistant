@@ -1,5 +1,4 @@
 import os
-import subprocess
 import streamlit as st
 from rag_pipeline import setup_rag_pipeline
 
